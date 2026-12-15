@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Опросник для редизайна сайта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mute:light-dark(#5b5f6a,#9fb5a8);--line:light-dark(#e3e6ea,#1d3326);--card:light-dark(#ffffff,#0c1d14);--mist:light-dark(#eafaf2,#0f2a1c);--green:#00a862;--greenInk:light-dark(#00804b,#3fd68f);--warn:light-dark(#b45309,#f0a04b);--warnBg:light-dark(#fff6e8,#2a1d0c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+textarea{width:100%;min-height:96px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;resize:vertical}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--green);color:#04140c;padding:36px 0 28px}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:600;max-width:760px}
+.top p{margin:12px 0 0;max-width:640px;font-size:17px}
+.prog{margin-top:24px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end}
+.big{font:600 clamp(40px,7vw,64px)/1 "Space Grotesk",sans-serif}
+.big small{font-size:.4em;font-weight:500}
+.bar{flex:1 1 260px;height:14px;background:rgba(4,20,12,.18);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#04140c;transition:width .4s}
+
+.gate{padding:48px 0 64px}
+.gate h2{font-size:28px;font-weight:600}
+.gate p{color:var(--mute);max-width:560px;margin:10px 0 20px}
+.gate .err{color:var(--warn);font-weight:500}
+
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;padding-bottom:10px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools .sp{flex:1}
+#who{font-size:14px;color:var(--mute)}
+#who b{color:var(--ink);font-weight:600}
+#status{font-size:14px;color:var(--mute);width:100%}
+
+main{padding:28px 0 60px}
+.block{margin-top:36px}
+.block h2{font-size:26px;font-weight:600;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.block h2 span{font:500 15px Inter,sans-serif;color:var(--mute)}
+.q{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card)}
+.q.done{border-left:5px solid var(--green)}
+.q.open{border-left:5px solid var(--line)}
+.qh{display:flex;gap:12px;align-items:start}
+.num{font:600 15px "Space Grotesk",sans-serif;color:var(--mute);padding-top:2px;flex:none;width:28px}
+.qt{flex:1}
+.qt h3{font:600 17px/1.4 Inter,sans-serif}
+.why{margin:6px 0 0;color:var(--mute);font-size:15px}
+.badge{flex:none;font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.done .badge{background:var(--mist);color:var(--greenInk)}
+.open .badge{background:var(--warnBg);color:var(--warn)}
+.ans{margin:14px 0 0 40px}
+.ans .txt{white-space:pre-wrap;background:var(--mist);border-radius:10px;padding:12px 14px}
+.meta{font-size:13px;color:var(--mute);margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pri{background:var(--green);border-color:var(--green);color:#04140c;font-weight:600}
+.ghost{background:transparent}
+.danger{color:var(--warn)}
+.hist{margin:12px 0 0 40px;border-top:1px dashed var(--line);padding-top:10px}
+.hist ol{list-style:none;margin:0;padding:0}
+.hist li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li:last-child{border-bottom:0}
+.hist .ht{white-space:pre-wrap;margin-top:4px}
+.hist .gone{text-decoration:line-through;color:var(--mute)}
+.empty{color:var(--mute);padding:20px 0}
+@media(max-width:600px){.ans,.hist{margin-left:0}.q{padding:16px}}
+
+.admin{border-top:1px solid var(--line);background:var(--mist);padding:28px 0 48px}
+.admin h2{font-size:24px;font-weight:600}
+.admin p{color:var(--mute);margin:6px 0 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.grid .full{grid-column:1/-1}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Опросник для редизайна сайта</h1>
+    <p>Отвечайте на вопросы в удобном порядке. Ответ сохраняется кнопкой «Сохранить ответ», его можно изменить в любой момент.</p>
+    <div class="prog" id="progBox" hidden>
+      <div class="big"><span id="nDone">–</span><small> из <span id="nAll">–</span> отвечено</small></div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+    </div>
+  </div>
+</header>
+
+<section class="gate wrap" id="gate">
+  <h2>Войдите через Google</h2>
+  <p>Так мы узнаем, кто отвечает, и вам не придётся вводить имя и почту. Мы получим только ваше имя и адрес почты.</p>
+  <p class="err" id="gateErr" hidden></p>
+  <div id="gbtn"></div>
+  <p id="gateWait">Загрузка кнопки входа…</p>
+</section>
+
+<div id="app" hidden>
+  <nav class="tools" aria-label="Фильтр вопросов">
+    <div class="wrap">
+      <button class="tab" data-f="all" aria-pressed="true">Все</button>
+      <button class="tab" data-f="open" aria-pressed="false">Без ответа</button>
+      <button class="tab" data-f="done" aria-pressed="false">Отвечено</button>
+      <span class="sp"></span>
+      <span id="who"></span>
+      <button class="ghost" id="logout" type="button">Выйти</button>
+      <span id="status" role="status"></span>
+    </div>
+  </nav>
+
+  <main class="wrap" id="list" aria-live="polite"></main>
+
+  <section class="admin" id="admin" hidden>
+    <div class="wrap">
+      <h2>Добавить вопрос</h2>
+      <p>Этот блок видит только команда. Новый вопрос появится в конце выбранного блока.</p>
+      <form id="addForm" class="grid">
+        <label>Блок <select id="fBlock"></select></label>
+        <label>Новый блок (если нужен) <input id="fNewBlock" placeholder="Например: G. Контент"></label>
+        <label class="full">Вопрос <textarea id="fText" required></textarea></label>
+        <label class="full">Зачем спрашиваем (подсказка для заказчика) <input id="fWhy"></label>
+        <div class="full row"><button class="pri" type="submit">Добавить вопрос</button></div>
+      </form>
+      <div id="hiddenBox"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+// ▼▼▼ Настройки: вставьте свои значения (см. README.md) ▼▼▼
+const API_URL = 'https://script.google.com/macros/s/AKfycbxyPcFpYsB5KRYRquELNm-91vPIZWm58b-LGIRdaEUkxVcDXqSaUjueSE8JDM90_AEz/exec';          // адрес веб-приложения Apps Script, заканчивается на /exec
+const GOOGLE_CLIENT_ID = '63164887445-8huitv2vnn8ejip228ea04onfngaqict.apps.googleusercontent.com';        // ID клиента OAuth, заканчивается на .apps.googleusercontent.com
+// ▲▲▲
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { const d = new Date(Number(t)); return isNaN(d) ? '' : d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); };
+const ss = {
+  get(k){ try { return sessionStorage.getItem(k) || ''; } catch(e){ return ''; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} },
+  del(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+};
+
+let token = '', me = null, timer = null;
+let Q = [], A = {}, H = [];
+let loaded = false, busy = false, filter = 'all';
+const openHist = new Set(), editing = new Set(), editQ = new Set(), drafts = {};
+const ACT = {answer:'Ответ', edit:'Изменён ответ', reset:'Ответ сброшен', qedit:'Вопрос изменён', qhide:'Вопрос скрыт', qshow:'Вопрос возвращён', qadd:'Вопрос добавлен'};
+
+function setStatus(t){ $('#status').textContent = t; }
+
+// Срок действия токена Google (exp) из его содержимого.
+function tokenExp(t){
+  try {
+    const p = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    return JSON.parse(decodeURIComponent(escape(atob(p)))).exp * 1000;
+  } catch(e){ return 0; }
+}
+const tokenOk = () => token && tokenExp(token) > Date.now() + 60000;
+
+function showGate(msg){
+  token = ''; ss.del('q_tok');
+  if (timer){ clearInterval(timer); timer = null; }
+  $('#app').hidden = true; $('#progBox').hidden = true; $('#gate').hidden = false;
+  $('#gateErr').hidden = !msg; $('#gateErr').textContent = msg || '';
+  try { google.accounts.id.prompt(); } catch(e){}
+}
+
+function showApp(){
+  $('#gate').hidden = true; $('#app').hidden = false; $('#progBox').hidden = false;
+  $('#who').innerHTML = me ? `<b>${esc(me.name)}</b> · ${esc(me.email)}${me.isAdmin ? ' · команда' : ''}` : '';
+  $('#admin').hidden = !(me && me.isAdmin);
+  if (!timer) timer = setInterval(() => { if (!document.hidden) load(); }, 30000);
+}
+
+async function post(data){
+  if (!tokenOk()){ const e = new Error('Вход устарел, войдите снова'); e.code = 'auth'; throw e; }
+  const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({...data, token})});
+  const d = await r.json();
+  if (!d.ok){ const e = new Error(d.error || 'Ошибка'); e.code = d.code; throw e; }
+  return d;
+}
+
+function authError(e){
+  if (e.code === 'auth' || e.code === 'denied' || e.code === 'config'){ showGate(e.message); return true; }
+  return false;
+}
+
+async function load(){
+  if (busy) return;
+  try {
+    const d = await post({action:'list'});
+    me = d.me;
+    Q = d.questions.map(q => ({...q, id: String(q.id), order: Number(q.order) || 0, hidden: q.hidden === true || String(q.hidden).toLowerCase() === 'true'}));
+    A = {}; for (const a of d.answers) A[String(a.qid)] = a;
+    H = d.history.map(h => ({...h, qid: String(h.qid)}));
+    if (!loaded) setStatus('Ответы видны команде сразу после сохранения');
+    loaded = true;
+    showApp(); render();
+  } catch(e){
+    if (!authError(e)) setStatus('Не удалось загрузить данные. Проверьте интернет и обновите страницу.');
+  }
+}
+
+function onCredential(resp){
+  token = resp.credential; ss.set('q_tok', token);
+  $('#gateErr').hidden = true;
+  load();
+}
+
+function initGoogle(){
+  if (!window.google || !google.accounts || !google.accounts.id){ return setTimeout(initGoogle, 200); }
+  if (GOOGLE_CLIENT_ID.startsWith('PASTE') || API_URL.startsWith('PASTE')){
+    $('#gateWait').textContent = 'Форма ещё не настроена: в index.html не указаны API_URL и GOOGLE_CLIENT_ID.'; return;
+  }
+  google.accounts.id.initialize({client_id: GOOGLE_CLIENT_ID, callback: onCredential, auto_select: true, cancel_on_tap_outside: false});
+  google.accounts.id.renderButton($('#gbtn'), {theme:'filled_black', size:'large', shape:'pill', text:'signin_with', locale:'ru'});
+  $('#gateWait').hidden = true;
+  if (!token) google.accounts.id.prompt();
+}
+
+const answered = id => { const a = A[id]; return !!(a && String(a.text).trim()); };
+
+function blocks(){
+  const m = new Map();
+  for (const q of Q.filter(q => !q.hidden).sort((a,b) => a.order - b.order)){
+    if (!m.has(q.block)) m.set(q.block, []);
+    m.get(q.block).push(q);
+  }
+  return m;
+}
+
+function render(){
+  if (!loaded) return;
+  const isAdmin = !!(me && me.isAdmin);
+  const ae = document.activeElement, focus = ae && ae.id, sel = focus && ae.selectionStart;
+  const bm = blocks();
+  let n = 0, done = 0, html = '';
+  for (const [b, qs] of bm){
+    let part = '';
+    const bd = qs.filter(q => answered(q.id)).length;
+    for (const q of qs){
+      n++; const ok = answered(q.id); if (ok) done++;
+      if ((filter === 'open' && ok) || (filter === 'done' && !ok)) continue;
+      part += card(q, n, ok, isAdmin);
+    }
+    if (part) html += `<section class="block"><h2>${esc(b)} <span>${bd} из ${qs.length}</span></h2>${part}</section>`;
+  }
+  if (!html) html = `<p class="empty">${filter === 'open' ? 'Все вопросы отвечены. Спасибо!' : filter === 'done' ? 'Пока нет ответов.' : 'Вопросов пока нет.'}</p>`;
+  $('#list').innerHTML = html;
+  $('#nDone').textContent = done; $('#nAll').textContent = n;
+  $('#barFill').style.width = n ? (done / n * 100) + '%' : '0';
+
+  const fb = $('#fBlock'), cur = fb.value;
+  fb.innerHTML = [...bm.keys()].map(b => `<option>${esc(b)}</option>`).join('');
+  if (cur) fb.value = cur;
+  const hid = Q.filter(q => q.hidden).sort((a,b) => a.order - b.order);
+  $('#hiddenBox').innerHTML = isAdmin && hid.length ? `<h2 style="margin-top:36px">Скрытые вопросы (${hid.length})</h2>
+    <p>Заказчик их не видит. Ответы и история сохранены. После возврата вопрос встанет на прежнее место.</p>
+    ${hid.map(q => `<article class="q"><div class="qh"><div class="qt"><h3>${esc(q.text)}</h3><p class="why">${esc(q.block)}${answered(q.id) ? ' · есть ответ' : ''}</p></div>
+    <button class="pri" data-a="show" data-id="${esc(q.id)}">Вернуть</button></div></article>`).join('')}` : '';
+
+  if (focus){ const el = document.getElementById(focus); if (el){ el.focus(); try { el.setSelectionRange(sel, sel); } catch(e){} } }
+}
+
+const whoText = o => `${esc(o.by)}${o.email ? ' (' + esc(o.email) + ')' : ''}`;
+
+function card(q, n, ok, isAdmin){
+  const a = A[q.id], id = esc(q.id);
+  const hs = H.filter(h => h.qid === q.id).sort((x,y) => Number(y.at) - Number(x.at));
+  let body;
+  if (editQ.has(q.id)){
+    body = `<div class="ans">
+      <textarea id="qt-${id}" aria-label="Текст вопроса">${esc(drafts['qt-'+q.id] ?? q.text)}</textarea>
+      <input id="qw-${id}" style="width:100%;margin-top:8px" aria-label="Зачем спрашиваем" value="${esc(drafts['qw-'+q.id] ?? q.why ?? '')}">
+      <div class="row"><button class="pri" data-a="qsave" data-id="${id}">Сохранить вопрос</button><button class="ghost" data-a="qcancel" data-id="${id}">Отмена</button></div></div>`;
+  } else if (editing.has(q.id) || !ok){
+    body = `<div class="ans"><textarea id="ta-${id}" aria-label="Ваш ответ" placeholder="Ваш ответ">${esc(drafts['ta-'+q.id] ?? (a ? a.text : ''))}</textarea>
+      <div class="row"><button class="pri" data-a="save" data-id="${id}">Сохранить ответ</button>${ok ? `<button class="ghost" data-a="cancel" data-id="${id}">Отмена</button>` : ''}</div></div>`;
+  } else {
+    body = `<div class="ans"><div class="txt">${esc(a.text)}</div>
+      <div class="meta">${whoText(a)}${a.by ? ', ' : ''}${esc(fmt(a.at))}</div>
+      <div class="row"><button data-a="edit" data-id="${id}">Изменить ответ</button>
+      ${isAdmin ? `<button class="ghost danger" data-a="reset" data-id="${id}">Сбросить ответ</button>` : ''}</div></div>`;
+  }
+  const tools = (hs.length || isAdmin) ? `<div class="row" style="margin-left:40px">
+    ${hs.length ? `<button class="ghost" data-a="hist" data-id="${id}" aria-expanded="${openHist.has(q.id)}">История (${hs.length})</button>` : ''}
+    ${isAdmin && !editQ.has(q.id) ? `<button class="ghost" data-a="qedit" data-id="${id}">Изменить вопрос</button><button class="ghost danger" data-a="hide" data-id="${id}">Скрыть вопрос</button>` : ''}
+  </div>` : '';
+  const hist = openHist.has(q.id) && hs.length ? `<div class="hist"><ol>${hs.map(h => `<li><b>${esc(ACT[h.action] || h.action)}</b> · ${whoText(h)}${h.by ? ', ' : ''}${esc(fmt(h.at))}${h.text ? `<div class="ht ${h.action === 'reset' ? 'gone' : ''}">${esc(h.text)}</div>` : ''}</li>`).join('')}</ol></div>` : '';
+  return `<article class="q ${ok ? 'done' : 'open'}">
+    <div class="qh"><span class="num">${n}</span><div class="qt"><h3>${esc(q.text)}</h3>${q.why ? `<p class="why">${esc(q.why)}</p>` : ''}</div>
+    <span class="badge">${ok ? 'Отвечено' : 'Нет ответа'}</span></div>${body}${tools}${hist}</article>`;
+}
+
+async function run(b, data, okMsg){
+  busy = true; b.disabled = true; setStatus('Сохраняю…');
+  try { await post(data); setStatus(okMsg); busy = false; await load(); return true; }
+  catch(e){
+    busy = false; b.disabled = false;
+    if (!authError(e)) setStatus('Не удалось: ' + e.message);
+    else setStatus('');
+    return false;
+  }
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.dataset.id, a = b.dataset.a;
+  if (a === 'hist'){ openHist.has(id) ? openHist.delete(id) : openHist.add(id); return render(); }
+  if (a === 'edit'){ editing.add(id); render(); const t = document.getElementById('ta-'+id); if (t) t.focus(); return; }
+  if (a === 'cancel'){ editing.delete(id); delete drafts['ta-'+id]; return render(); }
+  if (a === 'qedit'){ editQ.add(id); return render(); }
+  if (a === 'qcancel'){ editQ.delete(id); delete drafts['qt-'+id]; delete drafts['qw-'+id]; return render(); }
+  if (a === 'save'){
+    const text = document.getElementById('ta-'+id).value.trim();
+    drafts['ta-'+id] = text;
+    if (!text){ setStatus('Ответ пустой, нечего сохранять'); return; }
+    if (await run(b, {action:'answer', qid:id, text}, 'Ответ сохранён')){ editing.delete(id); delete drafts['ta-'+id]; render(); }
+    return;
+  }
+  if (a === 'reset' || a === 'hide'){
+    if (b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = a === 'reset' ? 'Точно сбросить?' : 'Точно скрыть?'; return; }
+    await run(b, {action:a, qid:id}, a === 'reset' ? 'Ответ сброшен, он остался в истории' : 'Вопрос скрыт');
+    return;
+  }
+  if (a === 'show'){ await run(b, {action:'show', qid:id}, 'Вопрос возвращён'); return; }
+  if (a === 'qsave'){
+    const text = document.getElementById('qt-'+id).value.trim(), why = document.getElementById('qw-'+id).value.trim();
+    if (!text) return;
+    if (await run(b, {action:'editq', qid:id, text, why}, 'Вопрос изменён')){ editQ.delete(id); delete drafts['qt-'+id]; delete drafts['qw-'+id]; render(); }
+  }
+});
+
+document.addEventListener('input', e => { const t = e.target; if (t.id && /^(ta|qt|qw)-/.test(t.id)) drafts[t.id] = t.value; });
+for (const t of document.querySelectorAll('.tab')) t.addEventListener('click', () => {
+  filter = t.dataset.f;
+  for (const x of document.querySelectorAll('.tab')) x.setAttribute('aria-pressed', x === t);
+  render();
+});
+
+$('#logout').addEventListener('click', () => {
+  try { google.accounts.id.disableAutoSelect(); } catch(e){}
+  me = null; loaded = false;
+  showGate('');
+});
+
+$('#addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('#fText').value.trim(); if (!text) return;
+  const block = $('#fNewBlock').value.trim() || $('#fBlock').value;
+  if (await run(e.submitter || $('#addForm button'), {action:'add', block, text, why: $('#fWhy').value.trim()}, 'Вопрос добавлен')){
+    $('#fText').value = ''; $('#fWhy').value = ''; $('#fNewBlock').value = '';
+  }
+});
+
+token = ss.get('q_tok');
+if (tokenOk()) load(); else token = '';
+initGoogle();
+}
+</script>
+</body>
+</html>
