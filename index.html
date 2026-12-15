@@ -210,7 +210,14 @@ async function load(){
     loaded = true;
     showApp(); render();
   } catch(e){
-    if (!authError(e)) setStatus('Не удалось загрузить данные. Проверьте интернет и обновите страницу.');
+    if (authError(e)) return;
+    let msg;
+    if (e instanceof TypeError) msg = 'Нет связи со скриптом Google (API_URL). Проверьте адрес /exec и что в развертывании указан доступ «Все».';
+    else if (e instanceof SyntaxError) msg = 'Скрипт Google ответил не данными, а страницей. Скорее всего, в развертывании доступ не «Все» или адрес API_URL неверный.';
+    else msg = 'Ошибка скрипта Google: ' + e.message;
+    console.error('Опросник:', e);
+    if ($('#app').hidden){ $('#gateErr').hidden = false; $('#gateErr').textContent = msg; }
+    else setStatus(msg);
   }
 }
 
